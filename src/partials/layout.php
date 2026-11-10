@@ -82,6 +82,27 @@ $current   = $page['nav'] ?? '';
 
   <footer class="site-footer">
     <div class="container">
+      <div class="newsletter">
+        <div class="newsletter-copy">
+          <h2 class="newsletter-h">Get Urri Group updates</h2>
+          <p>Occasional news about our businesses and launches. Unsubscribe any time.</p>
+        </div>
+        <form class="newsletter-form" action="<?= $r ?>forms/subscribe.php" method="post" novalidate data-token-url="<?= $r ?>forms/token.php">
+          <div class="hp-field" aria-hidden="true">
+            <label for="nl-website">Website (leave blank)</label>
+            <input type="text" id="nl-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="csrf_token" value="" />
+          <div class="newsletter-row">
+            <label for="nl-email" class="visually-hidden">Email address</label>
+            <input type="email" id="nl-email" name="email" required maxlength="150" autocomplete="email" placeholder="Your email address" aria-describedby="nl-status" />
+            <button type="submit" class="btn btn-coral"><span class="btn-label">Subscribe</span></button>
+          </div>
+          <p class="newsletter-status" id="nl-status" aria-live="polite"></p>
+          <p class="newsletter-note">By subscribing you agree to our <a href="<?= href('privacy.html', $r) ?>">Privacy Notice</a>.</p>
+        </form>
+      </div>
+
       <div class="footer-grid">
         <div class="footer-brand">
           <span class="brand-text">URRI<span>GROUP</span></span>
@@ -119,12 +140,16 @@ $current   = $page['nav'] ?? '';
 
       <div class="footer-bottom">
         <div>&copy; <span data-year><?= date('Y') ?></span> Urri Group. All rights reserved.</div>
-        <div><?= e($SITE['tagline']) ?></div>
+        <div><a href="<?= href('privacy.html', $r) ?>">Privacy Notice</a> &middot; <?= e($SITE['tagline']) ?></div>
       </div>
     </div>
   </footer>
 
   <script src="<?= $r ?>assets/js/config.js?v=<?= $V ?>" defer></script>
   <script src="<?= $r ?>assets/js/main.js?v=<?= $V ?>" defer></script>
+<?php if (!empty($SITE['hubspot_portal_id'])): ?>
+  <!-- HubSpot tracking code: page views and traffic sources for leads in the CRM -->
+  <script id="hs-script-loader" async defer src="https://<?= e($SITE['hubspot_script_host']) ?>/<?= e($SITE['hubspot_portal_id']) ?>.js"></script>
+<?php endif; ?>
 </body>
 </html>

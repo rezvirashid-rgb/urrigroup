@@ -53,6 +53,23 @@ define('SMTP_USER',   'no-reply@urrigroup.com');
 define('SMTP_PASS',   'your_mailbox_password');
 
 // ---------------------------------------------------------------------
+// HubSpot CRM — every enquiry becomes a contact + deal + note
+// (see CRM-SETUP.md). Leave HUBSPOT_TOKEN empty to switch it off;
+// messages are still saved locally and synced once you add the token.
+// ---------------------------------------------------------------------
+define('HUBSPOT_TOKEN',      '');                     // private app access token (pat-...)
+define('HUBSPOT_PIPELINE',   'default');              // "Sales Pipeline"
+define('HUBSPOT_DEAL_STAGE', 'appointmentscheduled'); // first stage of that pipeline
+define('HUBSPOT_OWNER_ID',   '');                     // optional: HubSpot user ID to assign new leads/deals to
+
+// ---------------------------------------------------------------------
+// Brevo email marketing — newsletter signups + contact-form opt-ins
+// (see CRM-SETUP.md). Leave empty to switch it off.
+// ---------------------------------------------------------------------
+define('BREVO_API_KEY', '');   // xkeysib-...
+define('BREVO_LIST_ID', 0);    // the ID of your "Website subscribers" list
+
+// ---------------------------------------------------------------------
 // Social media profile URLs (server-side copy; the public website reads
 // them from assets/js/config.js). Leave '#' until real URLs exist.
 // ---------------------------------------------------------------------

@@ -1,12 +1,20 @@
-# Urri Group — Website (Phase 1)
+# Urri Group — Website
 
 A modern, lightweight, fully responsive corporate website for **Urri Group**, a diversified Bangladeshi business group.
 
 > **One Group. Every Direction Forward.**
 
-Phase 1 is a fast, accessible, SEO-ready corporate site with one piece of
-backend functionality: a **contact form** that stores submissions in MySQL and
-emails a notification. No CMS, admin panel, login or user accounts — by design.
+A fast, accessible, SEO-ready corporate site, connected to **HubSpot** (sales
+CRM) and **Brevo** (email marketing):
+
+- Every contact-form enquiry becomes a HubSpot **contact + deal + note**, named
+  after the Urri company it concerns, in your Sales Pipeline.
+- A newsletter signup (every page) and an opt-in on the contact form feed a
+  **Brevo list** for email campaigns.
+- The HubSpot tracking code shows which pages each lead viewed.
+
+Everything is saved in your own MySQL database first, so nothing is lost if a
+service is down or not configured yet. Setup: **[CRM-SETUP.md](CRM-SETUP.md)**.
 
 ---
 
@@ -29,19 +37,23 @@ urrigroup/
 │   ├── data/
 │   │   ├── site.php        # name, email, phone, URL, navigation
 │   │   └── companies.php   # all 20 companies, pillars, statuses, detail pages
-│   ├── pages/              # page templates (home, about, companies, contact, 404, company)
+│   ├── pages/              # page templates (home, about, companies, contact, privacy, 404, company)
 │   ├── partials/           # shared layout (head, header, footer) + icons
 │   ├── assets/             # CSS + JS sources (minified into public/ on build)
-│   └── static/             # copied into public/ as-is: form backend, config
-│                           #   example, .htaccess, fonts, icons, images
+│   └── static/             # copied into public/ as-is:
+│                           #   forms/ (contact, subscribe, token) and forms/lib/
+│                           #   (HubSpot, Brevo, mailer, retry job), config example,
+│                           #   .htaccess, fonts, icons, images
 │
 ├── build/
 │   ├── build.php           # generator — `php build/build.php`
 │   └── make-images.js      # regenerates icons + share image (only if the logo changes)
 │
 ├── database/database.sql   # import once into MySQL/MariaDB
+├── database/migrations/    # upgrades for a database imported before the CRM existed
 ├── README.md
-└── INSTALLATION.md
+├── INSTALLATION.md
+└── CRM-SETUP.md            # connect HubSpot + Brevo; ERP recommendation
 ```
 
 `public/` is committed, so the site can be uploaded without running anything.

@@ -16,6 +16,12 @@ $SITE = [
     'short_about' => 'A connected family of Bangladeshi businesses, moving people, goods and ideas forward.',
     'theme_color' => '#120B24',
     'og_image'    => '/assets/images/og-image.jpg',
+
+    // HubSpot tracking code: records which pages each lead viewed and where
+    // visitors came from (HubSpot account "UTS", data centre na2).
+    // Set 'hubspot_portal_id' to '' to remove the script from every page.
+    'hubspot_portal_id'   => '246457242',
+    'hubspot_script_host' => 'js-na2.hs-scripts.com',
 ];
 
 /** Primary navigation: key => [label, path relative to site root]. */

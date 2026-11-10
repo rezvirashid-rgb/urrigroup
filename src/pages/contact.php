@@ -72,7 +72,7 @@ $textarea = '<textarea id="message" name="message" maxlength="4000" required ari
 
             <div class="form-status" tabindex="-1"></div>
 
-            <form id="contact-form" action="forms/contact.php" method="post" novalidate data-token-url="forms/contact.php?action=token">
+            <form id="contact-form" action="forms/contact.php" method="post" novalidate data-token-url="forms/token.php">
               <!-- Honeypot: must remain empty (hidden from people, visible to bots) -->
               <div class="hp-field" aria-hidden="true">
                 <label for="website">Website (leave blank)</label>
@@ -80,6 +80,8 @@ $textarea = '<textarea id="message" name="message" maxlength="4000" required ari
               </div>
               <!-- CSRF token (filled in by JavaScript; the server also checks the request's origin) -->
               <input type="hidden" name="csrf_token" value="" />
+              <!-- Which Urri company an "Inquire" link was for (filled in by JavaScript) -->
+              <input type="hidden" name="about" value="" />
 
               <div class="form-grid">
 <?= field('name', 'Name', true, input('name', 'text', 'name', 120, true)) ?>
@@ -89,6 +91,10 @@ $textarea = '<textarea id="message" name="message" maxlength="4000" required ari
 <?= field('business_area', 'Business Area', true, $select) ?>
 <?= field('subject', 'Subject', true, input('subject', 'text', '', 160, true)) ?>
 <?= field('message', 'Message', true, $textarea, true) ?>
+                <div class="field full check-field">
+                  <input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" />
+                  <label for="marketing_opt_in">Send me occasional news and updates from Urri Group. You can unsubscribe any time.</label>
+                </div>
               </div>
 
               <div class="form-actions">
@@ -96,7 +102,7 @@ $textarea = '<textarea id="message" name="message" maxlength="4000" required ari
                   <span class="btn-label">Send Message</span>
                   <span class="arrow" aria-hidden="true">&rarr;</span>
                 </button>
-                <span class="form-note">We use your details only to reply to your message.</span>
+                <span class="form-note">We use your details to respond to your enquiry. See our <a href="privacy.html">Privacy Notice</a>.</span>
               </div>
             </form>
           </div>

@@ -29,7 +29,7 @@
 
   <link rel="preload" href="assets/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="assets/css/style.css?v=9080209372" />
+  <link rel="stylesheet" href="assets/css/style.css?v=7f4d7b5847" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -102,7 +102,7 @@
 
             <div class="form-status" tabindex="-1"></div>
 
-            <form id="contact-form" action="forms/contact.php" method="post" novalidate data-token-url="forms/contact.php?action=token">
+            <form id="contact-form" action="forms/contact.php" method="post" novalidate data-token-url="forms/token.php">
               <!-- Honeypot: must remain empty (hidden from people, visible to bots) -->
               <div class="hp-field" aria-hidden="true">
                 <label for="website">Website (leave blank)</label>
@@ -110,6 +110,8 @@
               </div>
               <!-- CSRF token (filled in by JavaScript; the server also checks the request's origin) -->
               <input type="hidden" name="csrf_token" value="" />
+              <!-- Which Urri company an "Inquire" link was for (filled in by JavaScript) -->
+              <input type="hidden" name="about" value="" />
 
               <div class="form-grid">
                 <div class="field">
@@ -163,6 +165,10 @@
                   <textarea id="message" name="message" maxlength="4000" required aria-required="true" aria-describedby="message-error"></textarea>
                   <span class="error-msg" id="message-error" aria-live="polite"></span>
                 </div>
+                <div class="field full check-field">
+                  <input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" />
+                  <label for="marketing_opt_in">Send me occasional news and updates from Urri Group. You can unsubscribe any time.</label>
+                </div>
               </div>
 
               <div class="form-actions">
@@ -170,7 +176,7 @@
                   <span class="btn-label">Send Message</span>
                   <span class="arrow" aria-hidden="true">&rarr;</span>
                 </button>
-                <span class="form-note">We use your details only to reply to your message.</span>
+                <span class="form-note">We use your details to respond to your enquiry. See our <a href="privacy.html">Privacy Notice</a>.</span>
               </div>
             </form>
           </div>
@@ -181,6 +187,27 @@
 
   <footer class="site-footer">
     <div class="container">
+      <div class="newsletter">
+        <div class="newsletter-copy">
+          <h2 class="newsletter-h">Get Urri Group updates</h2>
+          <p>Occasional news about our businesses and launches. Unsubscribe any time.</p>
+        </div>
+        <form class="newsletter-form" action="forms/subscribe.php" method="post" novalidate data-token-url="forms/token.php">
+          <div class="hp-field" aria-hidden="true">
+            <label for="nl-website">Website (leave blank)</label>
+            <input type="text" id="nl-website" name="website" tabindex="-1" autocomplete="off" />
+          </div>
+          <input type="hidden" name="csrf_token" value="" />
+          <div class="newsletter-row">
+            <label for="nl-email" class="visually-hidden">Email address</label>
+            <input type="email" id="nl-email" name="email" required maxlength="150" autocomplete="email" placeholder="Your email address" aria-describedby="nl-status" />
+            <button type="submit" class="btn btn-coral"><span class="btn-label">Subscribe</span></button>
+          </div>
+          <p class="newsletter-status" id="nl-status" aria-live="polite"></p>
+          <p class="newsletter-note">By subscribing you agree to our <a href="privacy.html">Privacy Notice</a>.</p>
+        </form>
+      </div>
+
       <div class="footer-grid">
         <div class="footer-brand">
           <span class="brand-text">URRI<span>GROUP</span></span>
@@ -225,12 +252,14 @@
 
       <div class="footer-bottom">
         <div>&copy; <span data-year>2026</span> Urri Group. All rights reserved.</div>
-        <div>One Group. Every Direction Forward.</div>
+        <div><a href="privacy.html">Privacy Notice</a> &middot; One Group. Every Direction Forward.</div>
       </div>
     </div>
   </footer>
 
-  <script src="assets/js/config.js?v=9080209372" defer></script>
-  <script src="assets/js/main.js?v=9080209372" defer></script>
+  <script src="assets/js/config.js?v=7f4d7b5847" defer></script>
+  <script src="assets/js/main.js?v=7f4d7b5847" defer></script>
+  <!-- HubSpot tracking code: page views and traffic sources for leads in the CRM -->
+  <script id="hs-script-loader" async defer src="https://js-na2.hs-scripts.com/246457242.js"></script>
 </body>
 </html>

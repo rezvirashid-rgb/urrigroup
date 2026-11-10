@@ -53,6 +53,43 @@
     }
   }
 
+  /* ---------- Shared form helpers ---------- */
+  // One CSRF token per page, fetched once and shared by every form on it.
+  var tokenPromise = null;
+  var getToken = function (url) {
+    if (!tokenPromise) {
+      tokenPromise = fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" })
+        .then(function (r) { return r.json(); })
+        .then(function (res) { return (res && res.token) || ""; })
+        .catch(function () { tokenPromise = null; return ""; });
+    }
+    return tokenPromise;
+  };
+  // The server rotates the token after accepted messages; keep every form in step.
+  var setToken = function (token) {
+    if (!token) return;
+    tokenPromise = Promise.resolve(token);
+    document.querySelectorAll('input[name="csrf_token"]').forEach(function (i) {
+      i.value = i.defaultValue = token;
+    });
+  };
+  // Link this visitor's page views to their contact record in HubSpot.
+  var hubspotIdentify = function (email) {
+    window._hsq = window._hsq || [];
+    window._hsq.push(["identify", { email: email }]);
+    window._hsq.push(["trackPageView"]);
+  };
+  var postForm = function (formEl) {
+    return fetch(formEl.action, {
+      method: "POST",
+      body: new FormData(formEl),
+      headers: { "X-Requested-With": "XMLHttpRequest" },
+      credentials: "same-origin"
+    }).then(function (r) {
+      return r.json().catch(function () { return { success: false, message: "Unexpected server response." }; });
+    });
+  };
+
   /* ---------- Contact form ---------- */
   var form = document.getElementById("contact-form");
   if (form) {
@@ -63,14 +100,9 @@
     var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     var successMsg = "Thank you for contacting Urri Group. Your message has been received and our team will get back to you shortly.";
 
-    // Fetch a CSRF token (the server also accepts same-origin requests without one).
+    // Fetch the CSRF token on load (the server also accepts same-origin requests without one).
     var tokenUrl = form.getAttribute("data-token-url");
-    if (tokenUrl && tokenInput) {
-      fetch(tokenUrl, { headers: { "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" })
-        .then(function (r) { return r.json(); })
-        .then(function (res) { if (res && res.token) tokenInput.value = res.token; })
-        .catch(function () {});
-    }
+    if (tokenUrl && tokenInput) getToken(tokenUrl).then(setToken);
 
     // Pre-fill from "Inquire" links: contact.html?area=Real%20Estate&about=Urri%20Real%20Estate
     var params = new URLSearchParams(window.location.search);
@@ -83,8 +115,10 @@
       });
     }
     var subjectInput = form.querySelector('[name="subject"]');
-    if (about && subjectInput && !subjectInput.value && /^Urri [A-Za-z ]{2,30}$/.test(about)) {
-      subjectInput.value = "Enquiry about " + about;
+    if (about && /^Urri [A-Za-z ]{2,30}$/.test(about)) {
+      var aboutInput = form.querySelector('[name="about"]');
+      if (aboutInput) aboutInput.value = about;      // tells the CRM which business it's for
+      if (subjectInput && !subjectInput.value) subjectInput.value = "Enquiry about " + about;
     }
 
     var setError = function (name, msg) {
@@ -138,20 +172,13 @@
         return;
       }
       setBusy(true);
+      var sentEmail = form.querySelector('[name="email"]').value.trim();
 
-      fetch(form.action, {
-        method: "POST",
-        body: new FormData(form),
-        headers: { "X-Requested-With": "XMLHttpRequest" },
-        credentials: "same-origin"
-      })
-        .then(function (r) {
-          return r.json().catch(function () { return { success: false, message: "Unexpected server response." }; });
-        })
+      postForm(form)
         .then(function (res) {
-          // The server rotates the token after each accepted message.
-          if (res.token && tokenInput) tokenInput.defaultValue = tokenInput.value = res.token;
+          setToken(res.token);
           if (res.success) {
+            hubspotIdentify(sentEmail);
             form.reset();
             showStatus("success", res.message || successMsg);
           } else {
@@ -167,6 +194,46 @@
         .finally(function () { setBusy(false); });
     });
   }
+
+  /* ---------- Newsletter signup (footer) ---------- */
+  document.querySelectorAll(".newsletter-form").forEach(function (nl) {
+    var input = nl.querySelector('[name="email"]');
+    var status = nl.querySelector(".newsletter-status");
+    var btn = nl.querySelector('button[type="submit"]');
+    var url = nl.getAttribute("data-token-url");
+    var say = function (type, msg) {
+      status.className = "newsletter-status " + type;
+      status.textContent = msg;
+    };
+    // Only ask the server for a token once someone starts to use the form.
+    nl.addEventListener("focusin", function () { getToken(url).then(setToken); });
+    nl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = input.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        input.setAttribute("aria-invalid", "true");
+        say("error", "Please enter a valid email address.");
+        input.focus();
+        return;
+      }
+      input.setAttribute("aria-invalid", "false");
+      btn.disabled = true;
+      getToken(url)
+        .then(function (t) { setToken(t); return postForm(nl); })
+        .then(function (res) {
+          setToken(res.token);
+          if (res.success) {
+            hubspotIdentify(email);
+            nl.reset();
+            say("success", res.message);
+          } else {
+            say("error", res.message || "Sorry, something went wrong. Please try again.");
+          }
+        })
+        .catch(function () { say("error", "Network error. Please try again."); })
+        .finally(function () { btn.disabled = false; });
+    });
+  });
 
   /* ---------- Current year in footer ---------- */
   document.querySelectorAll("[data-year]").forEach(function (el) {

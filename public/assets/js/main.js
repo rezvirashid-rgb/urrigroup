@@ -41,6 +41,38 @@ window.addEventListener("load", function () { setTimeout(showAll, 1500); });
 showAll();
 }
 }
+var tokenPromise = null;
+var getToken = function (url) {
+if (!tokenPromise) {
+tokenPromise = fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" })
+.then(function (r) { return r.json(); })
+.then(function (res) { return (res && res.token) || ""; })
+.catch(function () { tokenPromise = null; return ""; });
+}
+return tokenPromise;
+};
+var setToken = function (token) {
+if (!token) return;
+tokenPromise = Promise.resolve(token);
+document.querySelectorAll('input[name="csrf_token"]').forEach(function (i) {
+i.value = i.defaultValue = token;
+});
+};
+var hubspotIdentify = function (email) {
+window._hsq = window._hsq || [];
+window._hsq.push(["identify", { email: email }]);
+window._hsq.push(["trackPageView"]);
+};
+var postForm = function (formEl) {
+return fetch(formEl.action, {
+method: "POST",
+body: new FormData(formEl),
+headers: { "X-Requested-With": "XMLHttpRequest" },
+credentials: "same-origin"
+}).then(function (r) {
+return r.json().catch(function () { return { success: false, message: "Unexpected server response." }; });
+});
+};
 var form = document.getElementById("contact-form");
 if (form) {
 var tokenInput = form.querySelector('input[name="csrf_token"]');
@@ -50,12 +82,7 @@ var btnLabel = submitBtn ? submitBtn.querySelector(".btn-label") : null;
 var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var successMsg = "Thank you for contacting Urri Group. Your message has been received and our team will get back to you shortly.";
 var tokenUrl = form.getAttribute("data-token-url");
-if (tokenUrl && tokenInput) {
-fetch(tokenUrl, { headers: { "X-Requested-With": "XMLHttpRequest" }, credentials: "same-origin" })
-.then(function (r) { return r.json(); })
-.then(function (res) { if (res && res.token) tokenInput.value = res.token; })
-.catch(function () {});
-}
+if (tokenUrl && tokenInput) getToken(tokenUrl).then(setToken);
 var params = new URLSearchParams(window.location.search);
 var area = params.get("area");
 var about = params.get("about");
@@ -66,8 +93,10 @@ if (opt.value === area) areaSelect.value = area;
 });
 }
 var subjectInput = form.querySelector('[name="subject"]');
-if (about && subjectInput && !subjectInput.value && /^Urri [A-Za-z ]{2,30}$/.test(about)) {
-subjectInput.value = "Enquiry about " + about;
+if (about && /^Urri [A-Za-z ]{2,30}$/.test(about)) {
+var aboutInput = form.querySelector('[name="about"]');
+if (aboutInput) aboutInput.value = about;      // tells the CRM which business it's for
+if (subjectInput && !subjectInput.value) subjectInput.value = "Enquiry about " + about;
 }
 var setError = function (name, msg) {
 var field = form.querySelector('[name="' + name + '"]');
@@ -114,18 +143,12 @@ if (firstBad) firstBad.focus();
 return;
 }
 setBusy(true);
-fetch(form.action, {
-method: "POST",
-body: new FormData(form),
-headers: { "X-Requested-With": "XMLHttpRequest" },
-credentials: "same-origin"
-})
-.then(function (r) {
-return r.json().catch(function () { return { success: false, message: "Unexpected server response." }; });
-})
+var sentEmail = form.querySelector('[name="email"]').value.trim();
+postForm(form)
 .then(function (res) {
-if (res.token && tokenInput) tokenInput.defaultValue = tokenInput.value = res.token;
+setToken(res.token);
 if (res.success) {
+hubspotIdentify(sentEmail);
 form.reset();
 showStatus("success", res.message || successMsg);
 } else {
@@ -141,6 +164,43 @@ showStatus("error", "Network error. Please check your connection or email us dir
 .finally(function () { setBusy(false); });
 });
 }
+document.querySelectorAll(".newsletter-form").forEach(function (nl) {
+var input = nl.querySelector('[name="email"]');
+var status = nl.querySelector(".newsletter-status");
+var btn = nl.querySelector('button[type="submit"]');
+var url = nl.getAttribute("data-token-url");
+var say = function (type, msg) {
+status.className = "newsletter-status " + type;
+status.textContent = msg;
+};
+nl.addEventListener("focusin", function () { getToken(url).then(setToken); });
+nl.addEventListener("submit", function (e) {
+e.preventDefault();
+var email = input.value.trim();
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+input.setAttribute("aria-invalid", "true");
+say("error", "Please enter a valid email address.");
+input.focus();
+return;
+}
+input.setAttribute("aria-invalid", "false");
+btn.disabled = true;
+getToken(url)
+.then(function (t) { setToken(t); return postForm(nl); })
+.then(function (res) {
+setToken(res.token);
+if (res.success) {
+hubspotIdentify(email);
+nl.reset();
+say("success", res.message);
+} else {
+say("error", res.message || "Sorry, something went wrong. Please try again.");
+}
+})
+.catch(function () { say("error", "Network error. Please try again."); })
+.finally(function () { btn.disabled = false; });
+});
+});
 document.querySelectorAll("[data-year]").forEach(function (el) {
 el.textContent = new Date().getFullYear();
 });

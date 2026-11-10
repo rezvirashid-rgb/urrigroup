@@ -6,6 +6,7 @@ This guide puts the website live on standard **shared / cPanel hosting**
 ```
 Upload public/ → Create MySQL database → Import database.sql →
 Create config.php → Configure email → Open urrigroup.com → Live
+                                     → (then) connect HubSpot + Brevo: CRM-SETUP.md
 ```
 
 About 10–15 minutes. No coding required.
@@ -62,7 +63,11 @@ Note the database host (usually `localhost`), name, user and password.
 1. Open **phpMyAdmin** and select your new database.
 2. **Import** → choose `database/database.sql` from the project
    (on your computer; this file is not uploaded to the website).
-3. Click **Go**. A `contact_submissions` table appears.
+3. Click **Go**. Two tables appear: `contact_submissions` and `newsletter_signups`.
+
+*Upgrading a site that was already live?* Import
+`database/migrations/001_crm_marketing.sql` instead. It only adds the new
+columns and table, and keeps your existing messages.
 
 ---
 
@@ -136,6 +141,12 @@ the next rebuild keeps it.
 
 Visit **https://urrigroup.com**. The site is live.
 
+## Step 8 — Connect sales & marketing
+
+Follow **[CRM-SETUP.md](CRM-SETUP.md)** to connect HubSpot (enquiries become
+contacts and deals) and Brevo (newsletter list), and to add the 15-minute retry
+job. Until then, everything is saved in your database and sent once connected.
+
 ---
 
 ## Post-launch checklist
@@ -150,6 +161,10 @@ Visit **https://urrigroup.com**. The site is live.
 - [ ] `/sitemap.xml` and `/robots.txt` load; a made-up URL shows the 404 page.
 - [ ] `https://urrigroup.com/config/config.php` shows **not found**
       (proof your credentials are protected).
+- [ ] `https://urrigroup.com/forms/lib/sync-crm.php` shows **not found**.
+- [ ] Subscribing in the footer shows "Thank you for subscribing".
+- [ ] After CRM-SETUP.md: a test enquiry appears in HubSpot as a contact and
+      deal, and a test signup appears in your Brevo list.
 
 Testing tip: the form deliberately limits each connection to one message every
 30 seconds and 5 per hour (adjustable in `config.php`). Wait between test

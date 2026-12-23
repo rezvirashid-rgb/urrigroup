@@ -1,33 +1,12 @@
 ---
-import '../styles/global.css';
-import { companies, contact, inquireHref, pillarColor, pillarKeys, pillars, statusColor, statusLabel } from '../data/roster';
-const title = 'Urri Group — One Group. Every Direction Forward.';
-const description = 'Explore the Urri District: twenty Bangladeshi businesses across five industries, each with its own building.';
-const csp = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
+import Page from '../layouts/Page.astro';
+import { companies, contact, pillarColor, pillarKeys, pillars, statusColor, statusLabel } from '../data/roster';
 ---
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content={csp} />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
-  <meta name="robots" content="noindex" />
-  <meta name="theme-color" content="#0b0818" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/poster.webp" as="image" type="image/webp" media="(min-aspect-ratio: 1/1)" />
-  <link rel="preload" href="/poster-tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 1/1)" />
-</head>
-<body>
-  <a class="skip" href="#content">Skip to the company list</a>
-  <header class="site-header">
-    <a class="brand" href="/" aria-label="Urri Group home">URRI<span>GROUP</span></a>
-    <nav class="site-nav" aria-label="Main"><a href="#content">Companies</a><a href="#contact">Contact</a></nav>
-  </header>
-
-  <main>
+<Page home title="Urri Group — One Group. Every Direction Forward." description="Explore the Urri District: twenty Bangladeshi businesses across five industries, each with its own building.">
+  <Fragment slot="head">
+    <link rel="preload" href="/poster.webp" as="image" type="image/webp" media="(min-aspect-ratio: 1/1)" />
+    <link rel="preload" href="/poster-tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 1/1)" />
+  </Fragment>
     <section class="hero" aria-label="The Urri District">
       <picture class="poster"><source srcset="/poster-tall.webp" media="(max-aspect-ratio: 1/1)" /><img src="/poster.webp" alt="" width="1920" height="1080" fetchpriority="high" /></picture>
       <div id="district-root"></div>
@@ -36,14 +15,14 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-
         <p>Twenty businesses across five industries, all in one district. Step inside and look around.</p>
         <div class="hero-actions">
           <button type="button" id="launch" class="btn btn-coral" hidden>Explore the district</button>
-          <a class="btn btn-ghost" href="#content">See the list</a>
+          <a class="btn btn-ghost" href="#companies">See the list</a>
         </div>
         <p id="district-status" role="status"></p>
       </div>
     </section>
 
     <div id="content" tabindex="-1">
-      <section class="wrap">
+      <section class="wrap" id="companies">
         <h2>Every company in the district</h2>
         <ul class="legend" aria-label="What the colours mean">
           {Object.entries(statusLabel).map(([k, v]) => <li style={`--c:${statusColor[k as keyof typeof statusColor]}`}>{v}</li>)}
@@ -57,7 +36,7 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-
                   <h4>{c.name}</h4>
                   <p class="badge" style={`--c:${statusColor[c.status]}`}>{statusLabel[c.status]}</p>
                   <p>{c.desc}</p>
-                  <p class="links"><button type="button" class="link only-3d" data-district={c.slug} aria-label={`Visit the ${c.name} building`}>Visit the building</button><a href={inquireHref(c)} aria-label={`Email about ${c.name}`}>Email us</a></p>
+                  <p class="links"><button type="button" class="link only-3d" data-district={c.slug} aria-label={`Visit the ${c.name} building`}>Visit the building</button><a href="#contact" data-inquire={c.slug} aria-label={`Make an inquiry about ${c.name}`}>Make an inquiry</a></p>
                 </li>
               ))}
             </ul>
@@ -65,12 +44,29 @@ const csp = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-
         ))}
       </section>
       <section class="contact" id="contact">
-        <h2>Let's move forward together.</h2>
-        <p><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.phone}`}>{contact.phone}</a></p>
+        <div class="contact-copy">
+          <h2>Let's move forward together.</h2>
+          <p>Customers, partners and suppliers are all welcome. Tell us what you need and which company it's for.</p>
+          <p class="direct"><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.phone}`}>{contact.phone}</a></p>
+        </div>
+        <form class="inquiry" action="/api/contact" method="post" data-form="contact">
+          <p class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+          <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required maxlength="120" autocomplete="name" aria-describedby="f-name-error" /><p class="error" id="f-name-error"></p></div>
+          <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" required maxlength="150" autocomplete="email" aria-describedby="f-email-error" /><p class="error" id="f-email-error"></p></div>
+          <div class="field"><label for="f-phone">Phone (optional)</label><input id="f-phone" name="phone" type="tel" maxlength="40" autocomplete="tel" aria-describedby="f-phone-error" /><p class="error" id="f-phone-error"></p></div>
+          <div class="field"><label for="f-organisation">Your company (optional)</label><input id="f-organisation" name="organisation" maxlength="150" autocomplete="organization" aria-describedby="f-organisation-error" /><p class="error" id="f-organisation-error"></p></div>
+          <div class="field wide"><label for="f-company">What is it about?</label>
+            <select id="f-company" name="company" aria-describedby="f-company-note f-company-error">
+              <option value="">Urri Group in general</option>
+              {pillarKeys.map((k) => <optgroup label={pillars[k].name}>{companies.filter((c) => c.pillar === k).map((c) => <option value={c.slug} data-note={['active', 'launching'].includes(c.status) ? undefined : c.status === 'regulated' ? `${c.name} isn't available yet, because it needs regulatory approval first. You can still ask us about it.` : `${c.name} isn't open yet. You can still ask us about it.`}>{c.name}</option>)}</optgroup>)}
+            </select>
+            <p class="note" id="f-company-note"></p><p class="error" id="f-company-error"></p></div>
+          <div class="field wide"><label for="f-message">Message</label><textarea id="f-message" name="message" rows="5" required maxlength="4000" aria-describedby="f-message-error"></textarea><p class="error" id="f-message-error"></p></div>
+          <label class="check wide"><input type="checkbox" name="optIn" value="1" /><span>Send me occasional news from Urri Group. I can unsubscribe any time.</span></label>
+          <div class="wide send"><button class="btn btn-coral" type="submit">Send message</button><p>We use your details to reply to you. See our <a href="/privacy">privacy notice</a>.</p></div>
+          <p class="form-status wide" role="status"></p>
+        </form>
       </section>
     </div>
-  </main>
-  <footer class="site-footer">© {new Date().getFullYear()} Urri Group. All rights reserved.</footer>
   <script>import '../scripts/boot';</script>
-</body>
-</html>
+</Page>

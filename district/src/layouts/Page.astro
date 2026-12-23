@@ -1,0 +1,47 @@
+---
+import '../styles/global.css';
+interface Props { title: string; description: string; home?: boolean }
+const { title, description, home = false } = Astro.props;
+// Only files and requests from our own site are allowed.
+const csp = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'";
+const at = (id: string) => (home ? '' : '/') + id;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content={csp} />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0b0818" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
+  <slot name="head" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the main content</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Urri Group home">URRI<span>GROUP</span></a>
+    <nav class="site-nav" aria-label="Main"><a href={at('#companies')}>Companies</a><a href={at('#contact')}>Contact</a></nav>
+  </header>
+  <main><slot /></main>
+  <footer class="site-footer">
+    <form class="signup" action="/api/subscribe" method="post" data-form="signup">
+      <h2>Get Urri Group updates</h2>
+      <p>Occasional news about our businesses. Unsubscribe any time.</p>
+      <p class="trap" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+      <div class="signup-row">
+        <label class="sr" for="su-email">Email address</label>
+        <input id="su-email" name="email" type="email" required maxlength="150" autocomplete="email" placeholder="Your email address" aria-describedby="su-email-error" />
+        <button class="btn btn-coral" type="submit">Subscribe</button>
+      </div>
+      <p class="error" id="su-email-error"></p>
+      <p class="form-status" role="status"></p>
+    </form>
+    <p>© {new Date().getFullYear()} Urri Group. All rights reserved. <a href="/privacy">Privacy notice</a></p>
+  </footer>
+  <script>import '../scripts/forms';</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { bySlug, companies, inquireHref, pillarKeys, pillars, statusColor, statusLabel, statusNote, type Company } from '../data/roster';
+import { bySlug, companies, pillarKeys, pillars, statusColor, statusLabel, statusNote, type Company } from '../data/roster';
 import { liveScenes } from '../data/scenes';
 import District, { QUALITY, type Mode } from '../scene/District';
 import { placements } from '../scene/layout';
@@ -41,6 +41,12 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
     setMode('explore'); setService(-1);
     if (location.hash.startsWith(HASH)) { if (pushed.current) { pushed.current = false; history.back(); } else history.replaceState(null, '', location.pathname + location.search); }
   }, []);
+  /** Leaves the 3D view and opens the contact form with this company chosen. */
+  const inquire = (s: string) => {
+    pushed.current = false; history.replaceState(null, '', location.pathname + location.search + '#contact');
+    setMode('hero'); setMenu(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => document.dispatchEvent(new CustomEvent('urri:inquire', { detail: s }))));
+  };
   const leave = useCallback(() => { setMode('hero'); setMenu(false); }, []);
 
   useEffect(() => {
@@ -64,8 +70,9 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
 
   useEffect(() => {
     document.documentElement.classList.toggle('in-district', mode !== 'hero');
+    if (mode === 'focus' && slug) document.dispatchEvent(new CustomEvent('urri:visited', { detail: slug }));
     for (const s of ['.hero-copy', '#content', '.site-footer', '.site-nav']) document.querySelector(s)?.toggleAttribute('inert', mode !== 'hero');
-  }, [mode]);
+  }, [mode, slug]);
   useEffect(() => { if (mode === 'focus') title.current?.focus({ preventScroll: true }); }, [mode, slug]);
   useEffect(() => { if (menu) search.current?.focus(); }, [menu]);
   useEffect(() => { document.body.style.cursor = hovered ? 'pointer' : ''; }, [hovered]);
@@ -135,7 +142,7 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
           </div>
           <p className="service-text" aria-live="polite">{service >= 0 ? scenes[service].text : 'Choose a service to see it come to life.'}</p>
           {!['active', 'launching'].includes(company.status) && <p className="preview-note">Preview. {statusNote[company.status]}</p>}
-          <a className="btn btn-coral" href={inquireHref(company)}>Email about {company.name}</a>
+          <button type="button" className="btn btn-coral" onClick={() => inquire(company.slug)}>Make an inquiry</button>
           <div className="panel-nav">
             <button type="button" className="chip" onClick={() => step(-1)}>Previous</button>
             <button type="button" className="chip" onClick={() => step(1)}>Next building</button>

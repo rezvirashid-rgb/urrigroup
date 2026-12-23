@@ -27,5 +27,3 @@ export const statusColor: Record<Status, string> = {
   active: '#45d0a6', launching: '#a57bff', soon: '#FFD319', regulated: '#ff9f5a', development: '#8fa3ff',
 };
 export const contact = { email: 'admin@urrigroup.com', phone: '+8801895610102' };
-export const inquireHref = (c: Company) =>
-  `mailto:${contact.email}?subject=${encodeURIComponent(`Enquiry about ${c.name}`)}`;

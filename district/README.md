@@ -2,8 +2,7 @@
 
 The five Urri pillars are islands; each of the 20 companies has a building.
 All 20 are animated, with two to four live scenes each. Companies that aren't
-open yet are labelled as previews. Not ready for launch: no contact
-form, HubSpot or Brevo yet (links open an email), and search engines are blocked.
+open yet are labelled as previews. Search engines are blocked until launch.
 
 ## Run it
 
@@ -23,6 +22,8 @@ form, HubSpot or Brevo yet (links open an email), and search engines are blocked
 | `src/scene/world.ts`, `layout.ts` | Sky, water, islands, roads, positions |
 | `src/scene/District.tsx` | Camera, name tags, quality levels |
 | `src/ui/App.tsx` | Panels, search, navigation |
+| `src/scripts/forms.ts` | Sends the contact and newsletter forms |
+| `server/` | The forms service: saves messages, then sends email, HubSpot and Brevo |
 | `src/scripts/boot.ts` | Decides who gets 3D, and loads it after the page |
 
 ## Useful links
@@ -33,3 +34,30 @@ form, HubSpot or Brevo yet (links open an email), and search engines are blocked
 
 Frame rate has not been measured on real phones. Quality steps down
 automatically if frames get slow.
+
+## The forms service (`server/`)
+
+A small Node.js service with PostgreSQL. Every message is saved first and the
+visitor is thanked straight away. Email, HubSpot and Brevo follow in the
+background and are retried for about two days if something is down. With no keys
+set, messages simply wait and are sent once you add them.
+
+    cd server && npm install
+    cp .env.example .env            # then fill it in, on the server only
+    node --env-file=.env src/main.ts
+
+Never put keys in chat, email or Git.
+
+| Setting | Where to get it |
+|---|---|
+| `HUBSPOT_TOKEN` | HubSpot private app with read and write access to contacts and deals (see `../CRM-SETUP.md`, part 1.2) |
+| `BREVO_API_KEY`, `BREVO_LIST_ID` | Brevo API key, and the number of your subscriber list |
+| `BREVO_DOI_TEMPLATE_ID` | Recommended. A Brevo double opt-in template, so nobody can sign up someone else |
+| `SMTP_*` | The mailbox that sends you notifications |
+
+- See what hasn't been delivered, and try it again: `node --env-file=.env src/retry.ts`
+- Run the tests against an empty throwaway database:
+  `TEST_DATABASE_URL=postgres://…/urri_test npm test`
+- Limits per visitor: 5 messages an hour, 20 seconds apart (`LIMIT_PER_HOUR`, `LIMIT_GAP_SECONDS`).
+- The site sets no cookies. HubSpot's tracking script is left out on purpose:
+  it would need cookies and looser security rules.

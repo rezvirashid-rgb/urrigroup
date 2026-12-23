@@ -48,7 +48,7 @@ function viewFor(mode: Mode, slug: string | null, service: number, aspect: numbe
     }
     return { ...v, radius: v.radius * (tall ? Math.min(far, 1.45) : 1), shiftX: tall ? 0 : -0.15, shiftY: tall ? 0.2 : 0 };
   }
-  if (mode === 'explore') return { x: 0, y: 3, z: 3, radius: 98 * far, theta: 0.16, phi: 1.04, shiftX: 0, shiftY: 0 };
+  if (mode === 'explore') return { x: 0, y: 3, z: 3, radius: 122 * far, theta: 0.16, phi: 1.04, shiftX: 0, shiftY: -0.06 };
   return { x: 0, y: 5, z: 4, radius: (tall ? 92 : 104) * far, theta: 0.42, phi: 1.36, shiftX: tall ? 0 : 0.14, shiftY: tall ? -0.17 : -0.04 };
 }
 

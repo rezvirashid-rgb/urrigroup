@@ -28,8 +28,10 @@ async function start() {
   }
 }
 
+// The button starts hidden in the HTML, so it never appears without JavaScript or WebGL.
+launch.hidden = !capable;
 if (!capable) {
-  launch.hidden = true;
+  // Still picture + directory only.
 } else if ((calm || saveData) && !location.hash.startsWith('#district/')) {
   launch.textContent = 'Open the 3D district';
   launch.addEventListener('click', start, { once: true });

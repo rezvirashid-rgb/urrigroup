@@ -6,8 +6,6 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { bySlug, statusColor } from '../data/roster';
-import { litByStatus, makeBuilding, type Building } from './buildings';
 import { cityMaterial } from './kit';
 import { placementOf, placements, PLATE_Y, type Placement } from './layout';
 import { damp, live, rig } from './live';
@@ -29,21 +27,13 @@ interface SceneProps {
   markers: React.RefObject<HTMLDivElement | null>;
 }
 
-// Building sizes are needed by both the camera and the labels.
-const built = new Map<string, Building>();
-const building = (slug: string) => {
-  if (!built.has(slug)) built.set(slug, makeBuilding(slug) ?? { geo: new THREE.BufferGeometry(), height: showcases[slug].height, radius: 9 });
-  return built.get(slug)!;
-};
-
 /** Where the camera should be for each view. */
 function viewFor(mode: Mode, slug: string | null, service: number, aspect: number) {
   const tall = aspect < 0.85, far = aspect < 1.5 ? Math.min(1.5 / aspect, 2.1) : 1;
   if (mode === 'focus' && slug) {
-    const { pos: [x, , z] } = placementOf(slug), b = building(slug);
-    let v = { x, y: PLATE_Y + b.height * 0.45, z, radius: Math.max(b.height * 2.5, b.radius * 5), theta: 0.42, phi: 1.2 };
-    const show = showcases[slug];
-    if (show) { const [dx, y, dz, radius, theta, phi] = show.views[service] ?? show.home, a = show.yaw ?? 0, s = Math.sin(a), c = Math.cos(a); v = { x: x + dx * c + dz * s, y: PLATE_Y + y, z: z - dx * s + dz * c, radius, theta: theta + a, phi }; }
+    const { pos: [x, , z] } = placementOf(slug), show = showcases[slug];
+    const [dx, y, dz, radius, theta, phi] = show.views[service] ?? show.home, a = show.yaw ?? 0, s = Math.sin(a), c = Math.cos(a);
+    const v = { x: x + dx * c + dz * s, y: PLATE_Y + y, z: z - dx * s + dz * c, radius, theta: theta + a, phi };
     return { ...v, radius: v.radius * (tall ? Math.min(far, 1.45) : 1), shiftX: tall ? 0 : -0.15, shiftY: tall ? 0.2 : 0 };
   }
   if (mode === 'explore') return { x: 0, y: 3, z: 3, radius: 122 * far, theta: 0.16, phi: 1.04, shiftX: 0, shiftY: -0.06 };
@@ -110,33 +100,17 @@ function CameraRig({ mode, slug, service }: Pick<SceneProps, 'mode' | 'slug' | '
   return null;
 }
 
-function BuildingMesh({ place, hovered, focused, service, onHover, onPick }: {
+function Plot({ place, hovered, focused, service, onHover, onPick }: {
   place: Placement; hovered: boolean; focused: boolean; service: number; onHover: SceneProps['onHover']; onPick: SceneProps['onPick'];
 }) {
-  const company = bySlug(place.slug)!, b = building(place.slug), planned = company.status === 'development';
-  const mat = useMemo(() => {
-    const m = cityMaterial(litByStatus[company.status], statusColor[company.status]);
-    if (planned) Object.assign(m, { transparent: true, opacity: 0.55 });
-    return m;
-  }, [company.status, planned]);
-  const edges = useMemo(() => (planned ? new THREE.EdgesGeometry(b.geo, 40) : null), [b, planned]);
-  const spins = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame((_, dt) => {
-    mat.city.uHover.value = damp(mat.city.uHover.value, hovered ? 1 : focused ? 0.25 : 0, 8, dt);
-    b.spins?.forEach((s, i) => { const m = spins.current[i]; if (m) m.rotation[s.axis] = live.time * s.speed; });
-  });
+  const { Component, hit, hitZ = 0, yaw = 0 } = showcases[place.slug];
   const pick = (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); if (e.delta < 7) onPick(place.slug); };
-  const show = showcases[place.slug], hit = show?.hit ?? [b.radius * 2, b.height, b.radius * 2];
   return (
-    <group position={place.pos} rotation-y={show?.yaw ?? 0}>
-      {show ? <show.Component open={focused} service={service} hovered={hovered} /> : <>
-        <mesh geometry={b.geo} material={mat} castShadow receiveShadow />
-        {edges && <lineSegments geometry={edges}><lineBasicMaterial color={[0.7, 0.85, 1.9]} transparent opacity={0.55} toneMapped={false} /></lineSegments>}
-        {b.spins?.map((s, i) => <group key={i} position={s.pos} rotation={s.tilt}><mesh ref={(m) => { spins.current[i] = m; }} geometry={s.geo} material={mat} /></group>)}
-      </>}
-      <mesh visible={false} position={[0, hit[1] / 2, show?.hitZ ?? 0]} onClick={pick}
+    <group position={place.pos} rotation-y={yaw}>
+      <Component open={focused} service={service} hovered={hovered} />
+      <mesh visible={false} position={[0, hit[1] / 2, hitZ]} onClick={pick}
         onPointerOver={(e) => { e.stopPropagation(); onHover(place.slug); }} onPointerOut={() => onHover(null)}>
-        <boxGeometry args={hit as [number, number, number]} />
+        <boxGeometry args={hit} />
       </mesh>
     </group>
   );
@@ -193,7 +167,7 @@ function Markers({ mode, hovered, markers }: Pick<SceneProps, 'mode' | 'hovered'
   useFrame(({ camera, size }) => {
     const root = markers.current; if (!root) return;
     const items = placements.map((p, i) => {
-      v.set(p.pos[0], p.pos[1] + building(p.slug).height + 1.6, p.pos[2]); const dist = v.distanceTo(camera.position); v.project(camera);
+      v.set(p.pos[0], p.pos[1] + showcases[p.slug].height + 1.6, p.pos[2]); const dist = v.distanceTo(camera.position); v.project(camera);
       return { el: root.children[i] as HTMLElement, slug: p.slug, x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height, dist, on: v.z < 1 };
     }).sort((a, b) => (a.slug === hovered ? -1 : b.slug === hovered ? 1 : a.dist - b.dist));
     const taken: [number, number, number][] = [];
@@ -252,7 +226,7 @@ export default function District(p: SceneProps & { running: boolean }) {
       <CameraRig mode={p.mode} slug={p.slug} service={p.service} />
       <World q={q} />
       {placements.map((pl) => (
-        <BuildingMesh key={pl.slug} place={pl} hovered={p.hovered === pl.slug} focused={p.mode === 'focus' && p.slug === pl.slug} service={p.service} onHover={p.onHover} onPick={p.onPick} />
+        <Plot key={pl.slug} place={pl} hovered={p.hovered === pl.slug} focused={p.mode === 'focus' && p.slug === pl.slug} service={p.service} onHover={p.onHover} onPick={p.onPick} />
       ))}
       <Markers mode={p.mode} hovered={p.hovered} markers={p.markers} />
       <Renderer q={q} autoTune={p.autoTune} onSlow={p.onSlow} onReady={p.onReady} />

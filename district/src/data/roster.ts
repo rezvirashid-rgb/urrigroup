@@ -14,9 +14,9 @@ export const statusLabel = Object.fromEntries(Object.entries(data.statuses).map(
 export const statusNote: Record<Status, string> = {
   active: 'Open for business. The building is lit and busy.',
   launching: 'Launching now. The lights are coming on.',
-  soon: 'Coming soon. This building is under construction.',
-  regulated: 'Not yet operating. This service needs regulatory approval before it can open.',
-  development: 'Still on the drawing board, shown here as a plan.',
+  soon: 'This company is coming soon and is not open yet.',
+  regulated: 'Not operating yet. This service needs regulatory approval before it can open.',
+  development: 'Still on the drawing board. Plans may change.',
 };
 export const bySlug = (slug: string) => companies.find((c) => c.slug === slug);
 

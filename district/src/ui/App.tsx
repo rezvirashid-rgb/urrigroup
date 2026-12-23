@@ -78,7 +78,7 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
   }, []);
 
   const company = slug ? bySlug(slug)! : null;
-  const scenes = slug ? liveScenes[slug] : undefined;
+  const scenes = slug ? liveScenes[slug] : [];
   const step = (d: number) => open(companies[(companies.findIndex((c) => c.slug === slug) + d + companies.length) % companies.length].slug);
   const matches = (c: Company) => (c.name + ' ' + c.desc).toLowerCase().includes(query.trim().toLowerCase());
   const found = companies.filter(matches);
@@ -130,19 +130,11 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
           <h2 id="panel-title" ref={title} tabIndex={-1}>{company.name}</h2>
           <p className="panel-pillar">{pillars[company.pillar].name}</p>
           <p className="panel-lead">{company.detail?.tagline ?? company.desc}</p>
-          {scenes ? (
-            <>
-              <div className="services" role="group" aria-label="See each service in action">
-                {scenes.map((s, i) => <button type="button" key={s.name} aria-pressed={service === i} onClick={() => setService(service === i ? -1 : i)}>{s.name}</button>)}
-              </div>
-              <p className="service-text" aria-live="polite">{service >= 0 ? scenes[service].text : 'Choose a service to see it come to life.'}</p>
-            </>
-          ) : (
-            <>
-              {company.detail && <ul className="service-list">{company.detail.services.map((s) => <li key={s}>{s}</li>)}</ul>}
-              <p className="service-text">{statusNote[company.status]}</p>
-            </>
-          )}
+          <div className={`services count-${scenes.length}`} role="group" aria-label="See each service in action">
+            {scenes.map((s, i) => <button type="button" key={s.name} aria-pressed={service === i} onClick={() => setService(service === i ? -1 : i)}>{s.name}</button>)}
+          </div>
+          <p className="service-text" aria-live="polite">{service >= 0 ? scenes[service].text : 'Choose a service to see it come to life.'}</p>
+          {!['active', 'launching'].includes(company.status) && <p className="preview-note">Preview. {statusNote[company.status]}</p>}
           <a className="btn btn-coral" href={inquireHref(company)}>Email about {company.name}</a>
           <div className="panel-nav">
             <button type="button" className="chip" onClick={() => step(-1)}>Previous</button>

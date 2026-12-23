@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { Kit } from './kit';
 import { PLATE_R, PLATE_Y, placements, plateCentre } from './layout';
-import { liveScenes } from '../data/scenes';
 import { bySlug, pillarColor, pillarKeys, statusColor } from '../data/roster';
 
 export const HORIZON = '#2a1650';
@@ -100,7 +99,7 @@ export function makeGround(): THREE.BufferGeometry {
     for (let i = 0; i < 26; i++) {
       const t = (i / 26) * Math.PI * 2 + 0.1, tx = x + Math.sin(t) * (PLATE_R - 2.9), tz = z + Math.cos(t) * (PLATE_R - 2.9);
       if (key === 'mobility' && tz - z > 6) continue;   // keep the runway clear
-      if (placements.some((p) => p.pillar === key && Math.hypot(p.pos[0] - tx, p.pos[2] - tz) < (p.slug in liveScenes && p.slug !== 'urri-travels' ? 7.4 : 5.2))) continue;
+      if (placements.some((p) => p.pillar === key && Math.hypot(p.pos[0] - tx, p.pos[2] - tz) < (p.slug === 'urri-travels' ? 5.2 : 7.2))) continue;
       const s = 0.7 + ((i * 7) % 5) * 0.12;
       k.cyl(0.06, 0.09, 0.6 * s, '#4a3a55', { p: [tx, PLATE_Y, tz] }, 6).add(new THREE.IcosahedronGeometry(0.62 * s, 1), i % 3 ? '#2f6e62' : '#5b3f8f', { p: [tx, PLATE_Y + 1.05 * s, tz] });
     }

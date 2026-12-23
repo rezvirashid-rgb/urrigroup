@@ -90,6 +90,9 @@ a { color: inherit; }
 .services button { min-height: 50px; border: 1px solid #5a4d8c; border-radius: 12px; background: #1d1540; font-weight: 600; transition: background 0.2s; }
 .services button:hover { background: #2c2160; }
 .services button[aria-pressed='true'] { background: var(--yellow); border-color: var(--yellow); color: #15102b; }
+.services.count-3 { grid-template-columns: repeat(3, 1fr); }
+.services.count-3 button { padding: 0 4px; font-size: 0.9375rem; line-height: 1.2; }
+.preview-note { margin: -6px 0 16px; padding: 10px 14px; border-radius: 10px; background: #2a2152; font-size: 0.9375rem; line-height: 1.45; }
 .service-text { min-height: 3.2em; margin: 12px 0 18px; color: var(--soft); }
 .service-list { display: grid; gap: 6px; margin-bottom: 16px; }
 .service-list li { padding-left: 18px; position: relative; }
@@ -128,6 +131,9 @@ html:not(.is-3d) .only-3d { display: none; }
   .panel h2 { margin: 6px 0 0; font-size: 1.8rem; }
   .panel-lead { margin: 8px 0 12px; font-size: 1rem; }
   .services { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .services.count-3 { grid-template-columns: repeat(3, 1fr); }
+  .services.count-2 { grid-template-columns: repeat(2, 1fr); }
+  .preview-note { margin: 0 0 10px; padding: 8px 12px; font-size: 0.875rem; }
   .services button { min-height: 46px; padding: 0 2px; font-size: 0.9375rem; }
   .service-text { min-height: 0; margin: 8px 0 12px; font-size: 0.9375rem; }
   @keyframes panel-in { from { opacity: 0; transform: translateY(40px); } }

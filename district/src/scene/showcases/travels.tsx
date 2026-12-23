@@ -6,8 +6,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Kit, cityMaterial, type V3 } from './kit';
-import { damp, live } from './live';
+import { Kit, cityMaterial, type V3 } from '../kit';
+import { damp, live } from '../live';
 
 const WHITE = '#f1edfb', STONE = '#8d86ab', DARK = '#241c45', PURPLE = '#4902BC', LILAC = '#a57bff', CORAL = '#F97171', YELLOW = '#FFD319';
 const RUNWAY_Z = 9.3;

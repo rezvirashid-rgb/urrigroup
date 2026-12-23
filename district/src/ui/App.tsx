@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { bySlug, companies, inquireHref, pillarKeys, pillars, statusColor, statusLabel, statusNote, type Company } from '../data/roster';
+import { liveScenes } from '../data/scenes';
 import District, { QUALITY, type Mode } from '../scene/District';
 import { placements } from '../scene/layout';
 import { live } from '../scene/live';
 
-/** The four Urri Travels services that have their own live scene. */
-const TRAVEL_SCENES = [
-  { name: 'Flights', text: 'Flight booking, domestic and international.' },
-  { name: 'Hotels', text: 'Hotel reservations for your stay.' },
-  { name: 'Visas', text: 'Visa assistance and documentation.' },
-  { name: 'Tours', text: 'Tour and holiday packages.' },
-];
 const HASH = '#district/';
 const slugFromHash = () => { const s = location.hash.startsWith(HASH) ? location.hash.slice(HASH.length) : ''; return bySlug(s) ? s : null; };
 
@@ -84,6 +78,7 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
   }, []);
 
   const company = slug ? bySlug(slug)! : null;
+  const scenes = slug ? liveScenes[slug] : undefined;
   const step = (d: number) => open(companies[(companies.findIndex((c) => c.slug === slug) + d + companies.length) % companies.length].slug);
   const matches = (c: Company) => (c.name + ' ' + c.desc).toLowerCase().includes(query.trim().toLowerCase());
   const found = companies.filter(matches);
@@ -135,12 +130,12 @@ export default function App({ still, onReady }: { still: boolean; onReady: () =>
           <h2 id="panel-title" ref={title} tabIndex={-1}>{company.name}</h2>
           <p className="panel-pillar">{pillars[company.pillar].name}</p>
           <p className="panel-lead">{company.detail?.tagline ?? company.desc}</p>
-          {company.slug === 'urri-travels' ? (
+          {scenes ? (
             <>
               <div className="services" role="group" aria-label="See each service in action">
-                {TRAVEL_SCENES.map((s, i) => <button type="button" key={s.name} aria-pressed={service === i} onClick={() => setService(service === i ? -1 : i)}>{s.name}</button>)}
+                {scenes.map((s, i) => <button type="button" key={s.name} aria-pressed={service === i} onClick={() => setService(service === i ? -1 : i)}>{s.name}</button>)}
               </div>
-              <p className="service-text" aria-live="polite">{service >= 0 ? TRAVEL_SCENES[service].text : 'Choose a service to see it come to life.'}</p>
+              <p className="service-text" aria-live="polite">{service >= 0 ? scenes[service].text : 'Choose a service to see it come to life.'}</p>
             </>
           ) : (
             <>

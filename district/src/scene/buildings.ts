@@ -1,7 +1,6 @@
 /**
- * First-pass massing for the 19 other companies: each has its own silhouette
- * so the district reads clearly. Their signature animations come after the
- * prototype is approved (see travels.tsx for a finished building).
+ * First-pass massing for the companies without a finished showcase yet: each has its own silhouette
+ * so the district reads clearly. Finished buildings live in showcases/.
  */
 import * as THREE from 'three';
 import { Kit, type V3 } from './kit';
@@ -47,15 +46,6 @@ const rotor = (r: number) => {
 };
 
 const make: Record<string, () => Building> = {
-  'urri-international': () => {
-    const k = new Kit(11).box(6, 0.8, 5, WHITE, { facade: 2 });
-    k.extrude([[-2.6, 0], [-0.5, 0], [-0.5, 13], [-1.3, 14.5]], 2.4, DARK, { p: [0, 0.8, 0], facade: 1 });
-    k.extrude([[2.6, 0], [0.5, 0], [0.5, 11], [1.3, 12.5]], 2.4, PURPLE, { p: [0, 0.8, 0], facade: 1 });
-    for (const y of [4, 7.5, 11]) k.box(1.4, 0.35, 1.6, WHITE, { p: [0, y, 0], glow: 0.5 });
-    const globe = new Kit(3).add(new THREE.IcosahedronGeometry(1.15, 2), '#2b2a7a', { glow: 0.5 });
-    for (const r of [0, 0.9, 1.8]) globe.add(torus(1.35, 0.035), LILAC, { r: [Math.PI / 2, r, 0], glow: 2.2 });
-    return { geo: k.build(), height: 17, radius: 4, spins: [{ geo: globe.build(), pos: [0, 16.4, 0], axis: 'y', speed: 0.35 }] };
-  },
   'urri-education': () => {
     const k = new Kit(21).box(8, 0.5, 6, STONE).box(6.6, 2.4, 3.6, WHITE, { p: [0, 0.5, -0.6], facade: 1 });
     for (let i = 0; i < 6; i++) k.cyl(0.16, 0.18, 2.4, WHITE, { p: [-2.75 + i * 1.1, 0.5, 1.7] }, 12);
@@ -65,17 +55,6 @@ const make: Record<string, () => Building> = {
     for (let i = 0; i < 3; i++) k.box(4 - i * 0.3, 0.17, 0.4, WHITE, { p: [0, i * 0.17, 3.2 - i * 0.4] });
     scaffold(k, 6.8, 3.8, 0.5, 4.2, 0, -0.6);
     return { geo: k.build(), height: 5, radius: 4.6 };
-  },
-  'urri-sourcing': () => {
-    const k = new Kit(31).cyl(2.2, 2.5, 4.4, DARK, { facade: 1 }, 6).cyl(2.35, 2.35, 0.3, CORAL, { p: [0, 4.4, 0], glow: 1.1 }, 6);
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI * 2 + 0.5, x = Math.sin(a) * 3.7, z = Math.cos(a) * 3.7;
-      k.cyl(0.95, 1.05, 1.9, WHITE, { p: [x, 0, z], facade: 1 }, 6);
-      k.bar([0, 3, 0], [x, 1.7, z], 0.28, CORAL, { glow: 0.7 });
-    }
-    const hub = new Kit(4).add(torus(1.5, 0.06), CORAL, { r: [Math.PI / 2, 0, 0], glow: 2 });
-    for (let i = 0; i < 3; i++) hub.add(sphere(0.24), WHITE, { p: [Math.sin((i * Math.PI * 2) / 3) * 1.5, 0, Math.cos((i * Math.PI * 2) / 3) * 1.5], glow: 1.4 });
-    return { geo: k.build(), height: 6, radius: 4.4, spins: [{ geo: hub.build(), pos: [0, 5.7, 0], axis: 'y', speed: 0.6 }] };
   },
   'urri-trade': () => {
     const k = new Kit(41); const cols = [CORAL, PURPLE, BLUE, YELLOW, GREEN, WHITE];
@@ -173,14 +152,6 @@ const make: Record<string, () => Building> = {
     }
     return { geo: k.build(), height: 6, radius: 5 };
   },
-  'urri-consultancy': () => {
-    const k = new Kit(141);
-    for (let i = 0; i < 16; i++) k.box(4 - i * 0.12, 1, 4 - i * 0.12, i % 5 === 4 ? PURPLE : DARK, { p: [0, i, 0], r: [0, i * 0.055, 0], facade: 1 });
-    k.box(6, 0.7, 6, WHITE, { facade: 2 });
-    for (const i of [5, 10, 15]) k.box(4.05 - i * 0.12, 0.09, 4.05 - i * 0.12, GREEN, { p: [0, i, 0], r: [0, i * 0.055, 0], glow: 1.6 });
-    k.cyl(0.03, 0.09, 3, WHITE, { p: [0, 16, 0] }).add(sphere(0.16), GREEN, { p: [0, 19, 0], glow: 3 });
-    return { geo: k.build(), height: 17, radius: 3.6 };
-  },
   'urri-pay': () => {
     const k = new Kit(151);
     for (let i = 0; i < 9; i++) k.cyl(2.1, 2.1, 0.62, i % 2 ? DARK : STONE, { p: [Math.sin(i * 1.1) * 0.3, i * 0.72, Math.cos(i * 1.1) * 0.3], facade: 0 }, 40)
@@ -192,13 +163,6 @@ const make: Record<string, () => Building> = {
     for (let i = 0; i < 8; i++) k.add(torus(3.3, 0.045, Math.PI), '#ff9f5a', { p: [0, 0.3, 0], r: [0, (i * Math.PI) / 8, 0], glow: 0.75 });
     for (const y of [0.8, 2]) k.add(torus(Math.sqrt(3.3 ** 2 - y * y), 0.04), '#ff9f5a', { p: [0, y + 0.3, 0], r: [Math.PI / 2, 0, 0], glow: 0.75 });
     return { geo: k.build(), height: 4, radius: 3.6 };
-  },
-  'urri-media': () => {
-    const k = new Kit(171).box(6.4, 4.2, 5, INK, { facade: 1 }).box(3, 7.4, 3, DARK, { p: [-1.6, 0, -0.8], facade: 1 });
-    k.box(4.6, 2.5, 0.12, CORAL, { p: [0.4, 1.1, 2.58], glow: 0.9 }).extrude([[-0.5, -0.6], [-0.5, 0.6], [0.6, 0]], 0.1, WHITE, { p: [0.4, 2.35, 2.72], glow: 1.4 });
-    k.box(0.12, 1.9, 3.2, YELLOW, { p: [3.26, 1.6, 0], glow: 0.7 }).box(2.6, 1.8, 0.1, LILAC, { p: [-1.6, 5.1, 0.75], glow: 0.9 });
-    k.cyl(0.05, 0.12, 3.2, WHITE, { p: [-1.6, 7.4, -0.8] }).add(sphere(0.14), CORAL, { p: [-1.6, 10.6, -0.8], glow: 3.2 });
-    return { geo: k.build(), height: 8, radius: 4.2 };
   },
   'urri-solutions': () => {
     const k = new Kit(181);

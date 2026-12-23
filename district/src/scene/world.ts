@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { Kit } from './kit';
 import { PLATE_R, PLATE_Y, placements, plateCentre } from './layout';
+import { liveScenes } from '../data/scenes';
 import { bySlug, pillarColor, pillarKeys, statusColor } from '../data/roster';
 
 export const HORIZON = '#2a1650';
@@ -47,7 +48,7 @@ export function makeWater(mirror: boolean): { mesh: THREE.Mesh; time: { value: n
     fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; varying vec4 vUvP; varying vec3 vW; ${skyGlsl}
       float n2(vec2 p){ return sin(p.x * 1.3 + uTime * 0.9) * cos(p.y * 1.7 - uTime * 0.7) + 0.5 * sin(p.x * 3.1 - p.y * 2.3 + uTime * 1.6); }
       void main(){
-        float dist = length(cameraPosition - vW); float calm = 1.0 / (1.0 + dist * 0.012);
+        float dist = length(cameraPosition - vW); float calm = 1.0 / (1.0 + dist * dist * 0.0011);
         vec2 n = vec2(n2(vW.xz * 0.55), n2(vW.zx * 0.6 + 7.0)) * 0.045 * calm;
         vec3 v = normalize(vW - cameraPosition);
         vec3 r = reflect(v, normalize(vec3(n.x, 1.0, n.y))); r.y = abs(r.y);
@@ -99,7 +100,7 @@ export function makeGround(): THREE.BufferGeometry {
     for (let i = 0; i < 26; i++) {
       const t = (i / 26) * Math.PI * 2 + 0.1, tx = x + Math.sin(t) * (PLATE_R - 2.9), tz = z + Math.cos(t) * (PLATE_R - 2.9);
       if (key === 'mobility' && tz - z > 6) continue;   // keep the runway clear
-      if (placements.some((p) => p.pillar === key && Math.hypot(p.pos[0] - tx, p.pos[2] - tz) < 5.2)) continue;
+      if (placements.some((p) => p.pillar === key && Math.hypot(p.pos[0] - tx, p.pos[2] - tz) < (p.slug in liveScenes && p.slug !== 'urri-travels' ? 7.4 : 5.2))) continue;
       const s = 0.7 + ((i * 7) % 5) * 0.12;
       k.cyl(0.06, 0.09, 0.6 * s, '#4a3a55', { p: [tx, PLATE_Y, tz] }, 6).add(new THREE.IcosahedronGeometry(0.62 * s, 1), i % 3 ? '#2f6e62' : '#5b3f8f', { p: [tx, PLATE_Y + 1.05 * s, tz] });
     }

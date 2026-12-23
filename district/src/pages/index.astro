@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import { companies, contact, inquireHref, pillarColor, pillarKeys, pillars, statusColor, statusLabel } from '../data/roster';
+const title = 'Urri Group — One Group. Every Direction Forward.';
+const description = 'Explore the Urri District: twenty Bangladeshi businesses across five industries, each with its own building.';
+const csp = "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content={csp} />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0b0818" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/poster.webp" as="image" type="image/webp" media="(min-aspect-ratio: 1/1)" />
+  <link rel="preload" href="/poster-tall.webp" as="image" type="image/webp" media="(max-aspect-ratio: 1/1)" />
+</head>
+<body>
+  <a class="skip" href="#content">Skip to the company list</a>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Urri Group home">URRI<span>GROUP</span></a>
+    <nav class="site-nav" aria-label="Main"><a href="#content">Companies</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-label="The Urri District">
+      <picture class="poster"><source srcset="/poster-tall.webp" media="(max-aspect-ratio: 1/1)" /><img src="/poster.webp" alt="" width="1920" height="1080" fetchpriority="high" /></picture>
+      <div id="district-root"></div>
+      <div class="hero-copy">
+        <h1>One Group. Every&nbsp;Direction <em>Forward.</em></h1>
+        <p>Twenty businesses across five industries, all in one district. Step inside and look around.</p>
+        <div class="hero-actions">
+          <button type="button" id="launch" class="btn btn-coral">Explore the district</button>
+          <a class="btn btn-ghost" href="#content">See the list</a>
+        </div>
+        <p id="district-status" role="status"></p>
+      </div>
+    </section>
+
+    <div id="content" tabindex="-1">
+      <section class="wrap">
+        <h2>Every company in the district</h2>
+        <ul class="legend" aria-label="What the colours mean">
+          {Object.entries(statusLabel).map(([k, v]) => <li style={`--c:${statusColor[k as keyof typeof statusColor]}`}>{v}</li>)}
+        </ul>
+        {pillarKeys.map((k) => (
+          <section class="pillar" id={k} style={`--p:${pillarColor[k]}`}>
+            <div class="pillar-head"><h3>{pillars[k].name}</h3><p>{pillars[k].desc}</p></div>
+            <ul class="company-list">
+              {companies.filter((c) => c.pillar === k).map((c) => (
+                <li>
+                  <h4>{c.name}</h4>
+                  <p class="badge" style={`--c:${statusColor[c.status]}`}>{statusLabel[c.status]}</p>
+                  <p>{c.desc}</p>
+                  <p class="links"><button type="button" class="link only-3d" data-district={c.slug} aria-label={`Visit the ${c.name} building`}>Visit the building</button><a href={inquireHref(c)} aria-label={`Email about ${c.name}`}>Email us</a></p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+      <section class="contact" id="contact">
+        <h2>Let's move forward together.</h2>
+        <p><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.phone}`}>{contact.phone}</a></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">© {new Date().getFullYear()} Urri Group. All rights reserved.</footer>
+  <script>import '../scripts/boot';</script>
+</body>
+</html>
